@@ -1,0 +1,74 @@
+@startuml clases
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+hide empty members
+title Patrón Observer en el sistema de noticias
+
+package "domain" {
+  class News <<type>> {
+    id: string
+    reporter: string
+    headline: string
+    publishedAt: string
+  }
+  class Notification <<type>> {
+    id: string
+    channelId: ChannelId
+    newsId: string
+    text: string
+    receivedAt: string
+  }
+  interface NewsObserver <<Observer>> {
+    channelId: ChannelId
+    update(news: News): void
+  }
+  class NewsAgency <<Subject>> {
+    - observers: Set<NewsObserver>
+    + subscribe(observer: NewsObserver): void
+    + unsubscribe(observer: NewsObserver): void
+    + publish(news: News): void
+  }
+  class WebChannel <<ConcreteObserver>> {
+    - deliver: NotificationSink
+    + update(news: News): void
+  }
+  class TvChannel <<ConcreteObserver>> {
+    - deliver: NotificationSink
+    + update(news: News): void
+  }
+  class MobileAppChannel <<ConcreteObserver>> {
+    - deliver: NotificationSink
+    + update(news: News): void
+  }
+}
+
+package "newsroom" {
+  class NewsroomService <<module>> {
+    + publishNews(reporter, headline): void
+    + toggleSubscription(channelId): void
+  }
+}
+
+package "storage" {
+  class NotificationRepository <<module>> {
+    + add(notification): void
+  }
+}
+
+class "Reportero (x4)" as Reporter <<User>>
+
+NewsAgency o-right-> "0..*" NewsObserver : observers
+NewsObserver <|.. WebChannel
+NewsObserver <|.. TvChannel
+NewsObserver <|.. MobileAppChannel
+NewsAgency ..> News : publish
+WebChannel ..> Notification : creates
+TvChannel ..> Notification : creates
+MobileAppChannel ..> Notification : creates
+WebChannel --> NotificationRepository : deliver
+TvChannel --> NotificationRepository : deliver
+MobileAppChannel --> NotificationRepository : deliver
+Reporter --> NewsroomService : publica
+NewsroomService --> NewsAgency : subscribe + publish
+@enduml

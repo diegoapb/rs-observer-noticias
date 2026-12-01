@@ -1,0 +1,14 @@
+@startuml c4-contexto
+!include <C4/C4_Context>
+LAYOUT_WITH_LEGEND()
+title C4 · Nivel 1 · Contexto del sistema
+
+Person(reporter, "Reportero", "Uno de los 4 reporteros (o uno nuevo registrado). Publica noticias.")
+Person(reader, "Audiencia", "Consume las noticias en la Web, la TV o la App móvil.")
+System(newsroom, "Agencia de noticias", "Aplicación web Next.js. Recibe noticias y notifica a los canales suscritos con el patrón Observer.")
+System_Ext(vercel, "Vercel", "Hosting estático y CDN de la aplicación.")
+
+Rel(reporter, newsroom, "Se registra, inicia sesión y publica noticias", "HTTPS")
+Rel(newsroom, reader, "Muestra la noticia en cada canal suscrito")
+Rel(vercel, newsroom, "Sirve la aplicación", "HTTPS")
+@enduml

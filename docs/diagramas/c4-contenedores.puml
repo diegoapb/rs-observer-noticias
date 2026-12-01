@@ -1,0 +1,20 @@
+@startuml c4-contenedores
+!include <C4/C4_Container>
+LAYOUT_WITH_LEGEND()
+title C4 · Nivel 2 · Contenedores
+
+Person(reporter, "Reportero", "Publica noticias desde su pestaña.")
+
+System_Boundary(browser, "Navegador del reportero") {
+  Container(spa, "Aplicación Next.js", "React 19, TypeScript", "Páginas /login, /register y /newsroom. Contiene NewsAgency y los canales Web, TV y App.")
+  ContainerDb(local, "localStorage", "Web Storage (clave/valor JSON)", "Reporteros, noticias, notificaciones y suscripciones. Compartido entre pestañas.")
+  ContainerDb(session, "sessionStorage", "Web Storage", "Sesión del reportero, una por pestaña.")
+}
+
+System_Ext(vercel, "Vercel", "Sirve el HTML, JS y CSS prerenderizados.")
+
+Rel(reporter, spa, "Usa", "HTTPS")
+Rel(vercel, spa, "Entrega los archivos estáticos", "HTTPS")
+Rel(spa, local, "Lee y escribe JSON; escucha el evento storage")
+Rel(spa, session, "Guarda la sesión")
+@enduml

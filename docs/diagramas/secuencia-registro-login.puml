@@ -1,0 +1,44 @@
+@startuml secuencia-registro-login
+autonumber
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+title Flujo 1 · Registro e inicio de sesión
+
+actor Reportero
+participant "RegisterForm /\nLoginForm" as form
+participant "auth-service" as auth
+participant "password\n(SHA-256)" as hash
+participant "userRepository" as users
+database "localStorage" as ls
+database "sessionStorage" as ss
+
+== Registro ==
+Reportero -> form : nombre, correo, contraseña
+form -> auth : register(name, email, password)
+auth -> users : findByEmail(email)
+users -> ls : getItem("newsroom.users")
+alt correo ya registrado
+  auth --> form : { error }
+  form --> Reportero : "Ya existe un reportero con ese correo."
+else correo libre
+  auth -> hash : hashPassword(password)
+  hash --> auth : passwordHash
+  auth -> users : add(user)
+  users -> ls : setItem("newsroom.users")
+  auth -> ss : setItem("newsroom.session", email)
+  auth --> form : { user }
+  form --> Reportero : redirige a /newsroom
+end
+
+== Inicio de sesión ==
+Reportero -> form : correo, contraseña
+form -> auth : login(email, password)
+auth -> users : findByEmail(email)
+auth -> hash : hashPassword(password)
+alt hash coincide
+  auth -> ss : setItem("newsroom.session", email)
+  form --> Reportero : redirige a /newsroom
+else no coincide
+  form --> Reportero : "Correo o contraseña incorrectos."
+end
+@enduml

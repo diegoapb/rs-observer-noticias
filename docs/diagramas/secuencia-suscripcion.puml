@@ -1,0 +1,30 @@
+@startuml secuencia-suscripcion
+autonumber
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+title Flujo 3 · Cancelar la suscripción de un canal (App móvil)
+
+actor Reportero
+participant "ChannelPanel (app)" as panel
+participant "newsroom-service" as service
+participant "subscriptionRepository" as subs
+database "localStorage" as ls
+participant "NewsAgency" as agency
+participant "WebChannel" as web
+participant "TvChannel" as tv
+participant "MobileAppChannel" as app
+
+Reportero -> panel : clic en "Suscrito"
+panel -> service : toggleSubscription("app")
+service -> subs : toggle("app")
+subs -> ls : setItem("newsroom.subscriptions", [web, tv])
+ls -->> panel : el panel muestra "Sin suscripción"
+
+== Siguiente noticia ==
+Reportero -> service : publishNews(…, "Nueva ley de vivienda")
+service -> agency : subscribe(web), subscribe(tv)
+service -> agency : publish(news)
+agency -> web : update(news)
+agency -> tv : update(news)
+note over app #FFEEEE : No está en la lista de observadores:\nno recibe la noticia y no se modificó\nninguna otra clase.
+@enduml

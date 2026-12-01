@@ -1,0 +1,44 @@
+@startuml entidades
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+title Modelo de datos (claves de localStorage y sessionStorage)
+
+entity "User\n<size:10>newsroom.users</size>" as user {
+  * email : string <<PK>>
+  --
+  * name : string
+  * passwordHash : string (SHA-256)
+}
+
+entity "News\n<size:10>newsroom.news</size>" as news {
+  * id : uuid <<PK>>
+  --
+  * reporter : string <<FK User.name>>
+  * headline : string
+  * publishedAt : ISO-8601
+}
+
+entity "Notification\n<size:10>newsroom.notifications</size>" as notification {
+  * id : uuid <<PK>>
+  --
+  * newsId : uuid <<FK>>
+  * channelId : web | tv | app
+  * text : string
+  * receivedAt : ISO-8601
+}
+
+entity "Subscription\n<size:10>newsroom.subscriptions</size>" as subscription {
+  * channelId : web | tv | app <<PK>>
+}
+
+entity "Session\n<size:10>sessionStorage · newsroom.session</size>" as session {
+  * email : string <<FK>>
+}
+
+user ||--o{ news : publica
+news ||--o{ notification : genera
+subscription |o--o{ notification : "canal activo"
+session }o--|| user : identifica
+@enduml

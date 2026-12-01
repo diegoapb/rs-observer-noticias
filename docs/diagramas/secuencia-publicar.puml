@@ -1,0 +1,39 @@
+@startuml secuencia-publicar
+autonumber
+skinparam shadowing false
+skinparam defaultFontName Helvetica
+title Flujo 2 · Publicar una noticia y notificar a los observadores
+
+actor "Reportero 1" as reporter
+participant "PublishForm" as form
+participant "newsroom-service" as service
+participant "subscriptionRepository" as subs
+participant "NewsAgency\n<<Subject>>" as agency
+participant "WebChannel" as web
+participant "TvChannel" as tv
+participant "MobileAppChannel" as app
+participant "notificationRepository" as repo
+database "localStorage" as ls
+participant "Pestaña del\nReportero 3" as other
+
+reporter -> form : "La bolsa ha caído"
+form -> service : publishNews(reporter, headline)
+service -> ls : guarda News en "newsroom.news"
+service -> subs : findAll()
+subs --> service : [web, tv, app]
+loop por cada canal suscrito
+  service -> agency : subscribe(channel)
+end
+service -> agency : publish(news)
+loop notifyObservers
+  agency -> web : update(news)
+  web -> repo : add("Web – La bolsa ha caído …")
+  agency -> tv : update(news)
+  tv -> repo : add("TV – ÚLTIMA HORA: LA BOLSA HA CAÍDO")
+  agency -> app : update(news)
+  app -> repo : add("App – Reportero 1: …")
+end
+repo -> ls : setItem("newsroom.notifications")
+ls -->> form : listeners locales → React vuelve a pintar
+ls -->> other : evento "storage" → la otra pestaña se actualiza
+@enduml
